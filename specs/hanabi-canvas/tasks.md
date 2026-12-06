@@ -93,7 +93,7 @@
 > **2026-07-26 分担計画**: Phase 1 のローカル検証（375x812）で判明した課題を反映。
 > 最重要は「16:9 cover クロップで常駐三輪が縦画面から見切れる」問題（Task 4.3 [F]）。
 
-- [ ] **Task 4.1** [Terra]: VPSデプロイ
+- [x] **Task 4.1** [Terra]: VPSデプロイ（2026-08-16 公開。nginx-proxy＋GHCR イメージの compose 構成で、`verify-ws.js` で 2 クライアント間の到達を確認済み）
   - What: server.js を VPS へ配置（systemd）、Nginx の wss リバースプロキシ設定、Origin チェックの本番ドメイン設定
   - Files: `server/deploy/`（systemd/nginx/env/公開WSS検証資材とローカル検証コマンドを整備済み — 実ドメインへのデプロイと疎通が残り）
   - Done when: `wss://<domain>/ws` に外部から接続でき、2端末間で気配が届く
@@ -105,7 +105,7 @@
   - Done when: **Phase 2 検証** — 実機でPWA起動・オフラインコア体験・気配送受信が成立
   - Depends on: Task 4.1, 4.3
 
-- [ ] **Task 4.3** [F]: モバイル縦シーン適応（最重要）
+- [x] **Task 4.3** [F]: モバイル縦シーン適応（最重要）（縦構図の三輪は実装済み。「着弾位置が端末間でズレない」は [remote-spark-depth-design.md](remote-spark-depth-design.md) で「自端末の可視範囲へ射影する」に置き換えた）
   - What: GraphicsEngine にポートレートレイアウトを追加。縦比率（aspect < 1）では常駐三輪を縦積み再配置（例: 大玉2輪を上下に、小玉を間に）し、橋デッキ・水平線の位置も縦構図用に調整。cover クロップ前提のシーン座標系との整合（toSceneCoords の写像を維持したままレイアウトのみ切替）を保つ
   - Files: `src/graphics/GraphicsEngine.ts`
   - Done when: 375x812 で三輪が全て視認でき、タップ・気配の着弾位置が端末間でズレない
@@ -166,4 +166,4 @@
   - Depends on: Wave 5 完了
 
 ## Progress
-- Total: 25 tasks | Completed: 16 (2.6 イントロ遷移、7.1–7.4 メッセージ花火) | In Progress: 3 (4.1 資材のみ / 5.1, 5.2 ビルド済み・検証待ち) | Phase 2 計画済み: 4.2–4.5 | 未着手: 6.1, 7.5
+- Total: 25 tasks | Completed: 18 (2.6 イントロ遷移、4.1 VPSデプロイ、4.3 縦シーン、7.1–7.4 メッセージ花火) | In Progress: 2 (5.1, 5.2 ビルド済み・検証待ち) | 実機検証待ち: 4.2, 4.4, 4.5 | 未着手: 6.1, 7.5
