@@ -9,7 +9,8 @@ export default defineConfig({
   plugins: [
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['icons/**/*', 'assets/**/*', 'audio/**/*', 'data/**/*'],
+      // shortcut: 環境音のループは音量0で止めているので事前キャッシュから外す。実録素材に差し替えたら 'audio/**/*' と globIgnores を戻す
+      includeAssets: ['icons/**/*', 'assets/**/*', 'audio/sparkle.wav', 'data/**/*'],
       manifest: {
         id: './',
         name: '花火と心模様',
@@ -58,6 +59,7 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{html,js,css,svg,png,jpg,jpeg,webp,avif,mp3,ogg,wav,json}'],
+        globIgnores: ['**/audio/*-loop.wav'],
         cleanupOutdatedCaches: true,
         navigateFallback: 'index.html',
         runtimeCaching: [
