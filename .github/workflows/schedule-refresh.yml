@@ -23,6 +23,11 @@ jobs:
         with:
           node-version: 22
 
+      # 収集で作業ツリーが書き換わる前に、main の日程があと何日もつかを見ておく
+      - name: main の日程が30日より先まであるか見る
+        id: runway
+        run: node -e "const ev=require('./public/data/hanabi-schedule.json');const limit=Date.now()+30*864e5;console.log('ok='+ev.some(e=>new Date(e.date).getTime()>limit))" >> "$GITHUB_OUTPUT"
+
       - name: 収集して日程を更新する
         id: collect
         run: |
@@ -76,3 +81,10 @@ jobs:
             情報源: [日本の花火大会一覧](https://ja.wikipedia.org/wiki/日本の花火大会一覧) (CC BY-SA 4.0)
           labels: schedule
           delete-branch: true
+
+      # ジョブを失敗させて GitHub の失敗メールで知らせる（PR が取り込まれないまま日程が尽きるのを防ぐ）
+      - name: 日程が尽きそうなら知らせる
+        if: steps.runway.outputs.ok != 'true'
+        run: |
+          echo "::error::main の日程に30日より先の予定がありません。花火日程の自動更新PRを取り込んでください。"
+          exit 1
