@@ -82,7 +82,9 @@ export class UIController implements UIControllerContract {
       return;
     }
     this.countdownElement.textContent = `${cd.days}日 ${cd.hours}時間 ${cd.minutes}分`;
-    this.eventElement.textContent = `${event.prefecture}・${event.name}`;
+    // 自動収集した日付は「8月第1土曜」などから計算した推定なので、確定日と区別する
+    const estimate = event.status === 'provisional' ? '（例年の日程からの見込み）' : '';
+    this.eventElement.textContent = `${event.prefecture}・${event.name}${estimate}`;
     this.renderSource(event);
   }
 
