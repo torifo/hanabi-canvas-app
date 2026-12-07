@@ -59,7 +59,8 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{html,js,css,svg,png,jpg,jpeg,webp,avif,mp3,ogg,wav,json}'],
-        globIgnores: ['**/audio/*-loop.wav'],
+        // og.jpg は共有のプレビュー用で、アプリの中では使わない
+        globIgnores: ['**/audio/*-loop.wav', '**/og.jpg'],
         cleanupOutdatedCaches: true,
         navigateFallback: 'index.html',
         runtimeCaching: [
