@@ -14,20 +14,19 @@ interface ActiveTrack {
   gain: GainNode;
 }
 
+// Freesound の CC0 の実録（素材と出典は docs/audio-credits.md）。高鳴りは手持ち花火が主役、
+// 静けさは波と虫と弱い雨が主役。値は耳で詰める前提の初期値
 const TRACKS: readonly TrackDefinition[] = [
-  // Do not present procedural substitutes as a firework recording. These stay
-  // muted until a licensed, authored field recording replaces the placeholders.
-  { id: 'crackle', file: 'crackle-loop.wav', sparkleGain: 0, quietGain: 0 },
-  { id: 'waves', file: 'waves-loop.wav', sparkleGain: 0, quietGain: 0 },
-  { id: 'rain', file: 'rain-loop.wav', sparkleGain: 0, quietGain: 0 },
-  { id: 'insects', file: 'insects-loop.wav', sparkleGain: 0, quietGain: 0 },
+  { id: 'crackle', file: 'crackle-loop.wav', sparkleGain: 1, quietGain: 0.35 },
+  { id: 'waves', file: 'waves-loop.wav', sparkleGain: 0.25, quietGain: 0.3 },
+  { id: 'rain', file: 'rain-loop.wav', sparkleGain: 0, quietGain: 0.5 },
+  { id: 'insects', file: 'insects-loop.wav', sparkleGain: 0.2, quietGain: 0.35 },
 ];
+const SPARKLE_FILE = 'sparkle.wav';
 
 const QUIET_AMBIENT_GAIN = 0.48;
 const SPARKLE_AMBIENT_GAIN = 0.68;
 const MUTED_GAIN = 0.0001;
-// No synthetic ambience is audible until it can be replaced with a licensed,
-// authored recording that fits the illustration and the chosen location.
 const MOBILE_SPEAKER_MASTER_GAIN = 0.78;
 // 契約 D4: ムード遷移は MOOD_TRANSITION_MS (1200ms) を graphics と共用。
 // setTargetAtTime は指数収束のため、遷移時間の 1/3 を時定数とする (3τ ≒ 95% 収束)
@@ -36,8 +35,8 @@ const TRANSITION_SECONDS = MOOD_TRANSITION_MS / 3000;
 /**
  * Web Audio implementation used by AppCore.
  *
- * Ambient assets are generated in-repository and are periodic WAVs.  The
- * buffers can therefore use native loop points without introducing a fade or
+ * Ambient assets are CC0 field recordings cut into periodic 8-second WAVs, so
+ * the buffers can use native loop points without introducing a fade or
  * re-scheduling gap at each iteration. Every track has a per-mood gain, while
  * one shared filter and master gain make mood changes coherent.
  */
@@ -47,6 +46,7 @@ export class SoundEngine implements SoundEngineContract {
   private ambienceGain: GainNode | null = null;
   private lowpass: BiquadFilterNode | null = null;
   private sparkleGain: GainNode | null = null;
+  private sparkleBuffer: AudioBuffer | null = null;
   private readonly tracks = new Map<TrackId, ActiveTrack>();
   private initPromise: Promise<void> | null = null;
   private initialized = false;
@@ -98,8 +98,14 @@ export class SoundEngine implements SoundEngineContract {
   }
 
   playSparkle(): void {
-    // A synthesized "shush" or chime is not a hand-held firework. Stay silent
-    // rather than suggesting a false sound until an authored recording exists.
+    // 実録のタップ音が読めるまでは鳴らさない（作り物の音で代わりにしない）
+    const context = this.context;
+    if (!context || !this.sparkleGain || !this.sparkleBuffer) return;
+    const source = context.createBufferSource();
+    source.buffer = this.sparkleBuffer;
+    source.connect(this.sparkleGain);
+    source.onended = () => source.disconnect();
+    source.start();
   }
 
   setMuted(muted: boolean): void {
@@ -148,6 +154,7 @@ export class SoundEngine implements SoundEngineContract {
     this.ambienceGain = null;
     this.lowpass = null;
     this.sparkleGain = null;
+    this.sparkleBuffer = null;
     this.initialized = false;
     this.initPromise = null;
 
@@ -209,7 +216,12 @@ export class SoundEngine implements SoundEngineContract {
     const context = this.requireContext();
     // Track errors intentionally remain isolated: an offline cache miss or a
     // malformed asset must not block a later switch to authored recordings.
-    await Promise.allSettled(TRACKS.map((track) => this.loadAndStartTrack(track, lifecycle, context)));
+    await Promise.allSettled([
+      ...TRACKS.map((track) => this.loadAndStartTrack(track, lifecycle, context)),
+      this.loadBuffer(SPARKLE_FILE, lifecycle, context).then((buffer) => {
+        if (this.isCurrentLifecycle(lifecycle) && this.context === context) this.sparkleBuffer = buffer;
+      })
+    ]);
   }
 
   private async loadAndStartTrack(
@@ -249,7 +261,8 @@ export class SoundEngine implements SoundEngineContract {
   }
 
   private gainForMood(track: TrackDefinition): number {
-    return this.mood?.id === 'quiet' ? Math.max(MUTED_GAIN, track.quietGain) : track.sparkleGain;
+    // 0 は指数のランプに渡せないので、鳴らさない曲も MUTED_GAIN まで下げるだけにする
+    return Math.max(MUTED_GAIN, this.mood?.id === 'quiet' ? track.quietGain : track.sparkleGain);
   }
 
   private smoothParameter(parameter: AudioParam, value: number, now: number, timeConstant = TRANSITION_SECONDS): void {

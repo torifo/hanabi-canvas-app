@@ -50,6 +50,7 @@ export class UIController implements UIControllerContract {
         <p class="countdown__time" aria-live="polite">静かに探しています</p>
         <p class="countdown__event"></p>
         <p class="countdown__source"></p>
+        <p class="countdown__source countdown__credit">音: <a href="https://freesound.org/" target="_blank" rel="noopener noreferrer">Freesound</a> の素材 <span class="countdown__nowrap">(CC0)</span></p>
       </aside>
     `;
 

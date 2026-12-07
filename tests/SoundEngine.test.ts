@@ -192,7 +192,7 @@ function lastTarget(param: FakeAudioParam): Automation | undefined {
 }
 
 describe('SoundEngine', () => {
-  it('returns from init without waiting for assets and keeps synthetic sparkle audio silent', async () => {
+  it('returns from init without waiting for assets and stays silent until the tap recording loads', async () => {
     vi.stubGlobal('fetch', vi.fn(() => new Promise<Response>(() => undefined)));
     const sound = new SoundEngine();
 
@@ -203,9 +203,24 @@ describe('SoundEngine', () => {
     expect(audio.resume).toHaveBeenCalledTimes(1);
 
     await expect(initialized).resolves.toBeUndefined();
-    expect(fetch).toHaveBeenCalledTimes(4);
+    expect(fetch).toHaveBeenCalledTimes(5);
 
     sound.playSparkle();
+    expect(audio.oscillators).toHaveLength(0);
+    expect(audio.sources).toHaveLength(0);
+  });
+
+  it('plays the recorded tap sound once it has loaded', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, arrayBuffer: async () => new ArrayBuffer(8) })));
+    const sound = new SoundEngine();
+    await sound.init();
+    const audio = context();
+    await vi.waitFor(() => expect(audio.sources).toHaveLength(4));
+    await vi.waitFor(() => expect(audio.decodeAudioData).toHaveBeenCalledTimes(5));
+
+    sound.playSparkle();
+    expect(audio.sources).toHaveLength(5);
+    expect(audio.sources[4]!.starts).toHaveLength(1);
     expect(audio.oscillators).toHaveLength(0);
   });
 
@@ -305,7 +320,7 @@ describe('SoundEngine', () => {
     const secondContext = context(1);
     resolveFirstFetch?.({ ok: true, arrayBuffer: async () => new ArrayBuffer(8) });
 
-    await vi.waitFor(() => expect(fetch).toHaveBeenCalledTimes(8));
+    await vi.waitFor(() => expect(fetch).toHaveBeenCalledTimes(10));
     expect(firstContext.decodeAudioData).not.toHaveBeenCalled();
     expect(secondContext.decodeAudioData).not.toHaveBeenCalled();
     expect(firstContext.sources).toHaveLength(0);
@@ -348,7 +363,7 @@ describe('SoundEngine', () => {
     expect(context().sources.every((source) => source.loop && source.starts.length === 1)).toBe(true);
   });
 
-  it('mutes synthetic ambience in quiet mode after tracks load', async () => {
+  it('mixes the recorded ambience for the quiet mood after tracks load', async () => {
     vi.stubGlobal('fetch', vi.fn(async () => ({
       ok: true,
       arrayBuffer: async () => new ArrayBuffer(8),
@@ -360,9 +375,9 @@ describe('SoundEngine', () => {
 
     sound.setMood(quiet);
     // gains[0..2] are master / ambience / sparkle. Track order follows TRACKS.
-    expect(lastTarget(audio.gains[3]!.gain)).toMatchObject({ value: 0.0001 });
-    expect(lastTarget(audio.gains[4]!.gain)).toMatchObject({ value: 0.0001 });
-    expect(lastTarget(audio.gains[5]!.gain)).toMatchObject({ value: 0.0001 });
-    expect(lastTarget(audio.gains[6]!.gain)).toMatchObject({ value: 0.0001 });
+    expect(lastTarget(audio.gains[3]!.gain)).toMatchObject({ value: 0.35 });
+    expect(lastTarget(audio.gains[4]!.gain)).toMatchObject({ value: 0.3 });
+    expect(lastTarget(audio.gains[5]!.gain)).toMatchObject({ value: 0.5 });
+    expect(lastTarget(audio.gains[6]!.gain)).toMatchObject({ value: 0.35 });
   });
 });
