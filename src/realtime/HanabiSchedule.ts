@@ -4,6 +4,7 @@ import type {
   HanabiEventStatus,
   HanabiSchedule as HanabiScheduleContract
 } from '../types';
+import { inRegion, type RegionId } from './regions';
 
 /** Loads and queries future event start times without retaining user data. */
 export class HanabiSchedule implements HanabiScheduleContract {
@@ -22,11 +23,15 @@ export class HanabiSchedule implements HanabiScheduleContract {
     return [...this.events];
   }
 
-  nextEvent(now: Date): HanabiEvent | null {
+  nextEvent(now: Date, region: RegionId = 'all'): HanabiEvent | null {
     const nowMs = now.getTime();
     if (Number.isNaN(nowMs)) return null;
     // 中止・延期が分かっている大会へカウントダウンしても意味がないため飛ばす
-    return this.events.find((event) => Date.parse(event.date) > nowMs && isUpcoming(event)) ?? null;
+    return (
+      this.events.find(
+        (event) => Date.parse(event.date) > nowMs && isUpcoming(event) && inRegion(event.prefecture, region)
+      ) ?? null
+    );
   }
 
   /** その時点から先の開催予定。地域の一覧など、次の1件以外の用途に使う */
@@ -37,8 +42,8 @@ export class HanabiSchedule implements HanabiScheduleContract {
     return typeof limit === 'number' ? future.slice(0, Math.max(0, limit)) : future;
   }
 
-  countdown(now: Date): Countdown | null {
-    const event = this.nextEvent(now);
+  countdown(now: Date, region: RegionId = 'all'): Countdown | null {
+    const event = this.nextEvent(now, region);
     if (!event) return null;
     const remainingMinutes = Math.max(0, Math.floor((Date.parse(event.date) - now.getTime()) / 60_000));
     return {

@@ -122,6 +122,21 @@ input {
   pointer-events: none;
 }
 
+/* 夜へ入る前に一度だけ見える、光の点滅についての注意 */
+.intro-overlay__note {
+  position: absolute;
+  right: var(--safe-right);
+  bottom: var(--safe-bottom);
+  left: var(--safe-left);
+  color: #6f6a60;
+  font-family: "Hiragino Kaku Gothic ProN", sans-serif;
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  line-height: 1.6;
+  text-align: center;
+  text-wrap: balance;
+}
+
 .intro-overlay__grain {
   position: absolute;
   inset: 0;
@@ -296,6 +311,41 @@ input {
   box-shadow: none;
 }
 
+/* 気配は受け取っているが、ほかに誰もいないあいだは小さく灯るだけ */
+.presence-toggle input:checked + .presence-toggle__light {
+  position: relative;
+  opacity: 0.55;
+  box-shadow: 0 0 4px var(--glow);
+  transition: opacity 600ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 600ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* ほかの人が同じ空にいるときだけ灯り、外側の輪が呼吸する（UI Moments の Breath Orb の動き） */
+.presence-toggle[data-together="true"] input:checked + .presence-toggle__light {
+  opacity: 1;
+  box-shadow: 0 0 12px var(--glow);
+}
+
+.presence-toggle[data-together="true"] input:checked + .presence-toggle__light::after {
+  position: absolute;
+  inset: -0.32rem;
+  border: 1px solid color-mix(in srgb, var(--glow) 55%, transparent);
+  border-radius: 50%;
+  content: "";
+  animation: presence-breathe 8s ease-in-out infinite;
+}
+
+@keyframes presence-breathe {
+  0%,
+  100% {
+    opacity: 0.3;
+    scale: 0.62;
+  }
+  50% {
+    opacity: 0.9;
+    scale: 1;
+  }
+}
+
 .countdown {
   position: absolute;
   right: var(--safe-right);
@@ -333,6 +383,53 @@ input {
   text-wrap: balance;
 }
 
+/* 地方の切り替え。文字の一部に見えるよう控えめにし、押せる所だけ反応させる */
+.countdown__region {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  pointer-events: auto;
+}
+
+.countdown__region select {
+  appearance: none;
+  min-height: 1.5rem;
+  padding: 0 0.95rem 0 0.1rem;
+  border: 0;
+  color: var(--paper);
+  /* 選んでいる地方名の幅に合わせる（未対応のブラウザでは一番長い名前の幅のまま） */
+  field-sizing: content;
+  background: transparent;
+  color-scheme: dark;
+  font: inherit;
+  letter-spacing: inherit;
+  cursor: pointer;
+}
+
+.countdown__region::after {
+  position: absolute;
+  right: 0.2rem;
+  width: 0.28rem;
+  height: 0.28rem;
+  border: solid var(--muted);
+  border-width: 0 1px 1px 0;
+  content: "";
+  pointer-events: none;
+  rotate: 45deg;
+  translate: 0 -0.08rem;
+}
+
+.countdown__region select:focus-visible {
+  outline: 1px solid var(--glow);
+  outline-offset: 3px;
+}
+
+@media (pointer: coarse) {
+  .countdown__region select {
+    min-height: 44px;
+  }
+}
+
 /* 出典表記。CC BY-SA は表示のたびに出典とライセンスの明示を求めるため常に出す。
    リンクだけは押せるように、非インタラクティブな countdown の中で例外にする */
 .countdown__source {
@@ -343,6 +440,11 @@ input {
   letter-spacing: 0.06em;
   line-height: 1.6;
   opacity: 0.7;
+}
+
+/* 「（例年の日程からの見込み）」やライセンス表記を途中で折り返さない */
+.countdown__nowrap {
+  white-space: nowrap;
 }
 
 .countdown__source:empty {

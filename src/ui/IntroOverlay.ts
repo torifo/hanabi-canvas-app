@@ -18,6 +18,7 @@ export class IntroOverlay implements IntroOverlayContract {
     element.type = 'button';
     element.className = 'intro-overlay';
     element.setAttribute('aria-label', '花火と心模様へ入る');
+    element.setAttribute('aria-describedby', 'intro-flash-note');
     element.innerHTML = `
       <span class="intro-overlay__grain" aria-hidden="true"></span>
       <span class="intro-overlay__title" aria-hidden="true">
@@ -32,6 +33,7 @@ export class IntroOverlay implements IntroOverlayContract {
           <span class="intro-overlay__rule intro-overlay__rule--long"></span>
         </span>
       </span>
+      <span class="intro-overlay__note" id="intro-flash-note">光が点滅します。光に敏感な方はご注意ください</span>
     `;
     element.addEventListener('click', this.handleEnter);
     root.append(element);

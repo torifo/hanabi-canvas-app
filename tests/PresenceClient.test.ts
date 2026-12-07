@@ -14,6 +14,19 @@ class FakeSocket {
 }
 
 describe('PresenceClient', () => {
+  it('reports whether someone else is there and falls back to alone when disconnected', () => {
+    const socket = new FakeSocket();
+    const client = new PresenceClient({ webSocketFactory: () => socket, setTimeoutFn: () => 0 as unknown as ReturnType<typeof setTimeout> });
+    const seen: boolean[] = [];
+    client.onPresence((together) => seen.push(together));
+    client.connect('ws://example.test/ws');
+    socket.receive('{"type":"presence","together":true}');
+    socket.receive('{"type":"presence","together":true}');
+    socket.receive('{"type":"presence","together":"yes"}');
+    socket.close();
+    expect(seen).toEqual([true, false]);
+  });
+
   it('throttles sparks to one send per 200ms', () => {
     let now = 1_000;
     const socket = new FakeSocket();

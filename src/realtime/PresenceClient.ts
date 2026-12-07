@@ -1,4 +1,9 @@
-import type { BloomMessage, PresenceClient as PresenceClientContract, SparkMessage } from '../types';
+import type {
+  BloomMessage,
+  PresenceClient as PresenceClientContract,
+  PresenceMessage,
+  SparkMessage
+} from '../types';
 
 const OPEN = 1;
 const INITIAL_RECONNECT_DELAY_MS = 1_000;
@@ -29,6 +34,8 @@ interface PresenceClientOptions {
 export class PresenceClient implements PresenceClientContract {
   private readonly callbacks = new Set<(x: number, y: number) => void>();
   private readonly bloomCallbacks = new Set<(text: string) => void>();
+  private readonly presenceCallbacks = new Set<(together: boolean) => void>();
+  private together = false;
   private readonly webSocketFactory: (url: string) => SocketLike;
   private readonly now: () => number;
   private readonly setTimeoutFn: (callback: () => void, delay: number) => ReturnType<typeof setTimeout>;
@@ -90,6 +97,10 @@ export class PresenceClient implements PresenceClientContract {
     this.bloomCallbacks.add(callback);
   }
 
+  onPresence(callback: (together: boolean) => void): void {
+    this.presenceCallbacks.add(callback);
+  }
+
   setEnabled(enabled: boolean): void {
     if (this.disposed || this.enabled === enabled) return;
     this.enabled = enabled;
@@ -106,6 +117,7 @@ export class PresenceClient implements PresenceClientContract {
     this.disposed = true;
     this.callbacks.clear();
     this.bloomCallbacks.clear();
+    this.presenceCallbacks.clear();
     this.cancelReconnect();
     this.closeSocket();
     this.url = null;
@@ -131,6 +143,7 @@ export class PresenceClient implements PresenceClientContract {
     socket.onclose = () => {
       if (this.socket !== socket) return;
       this.socket = null;
+      this.setTogether(false);
       if (this.enabled && !this.disposed) this.scheduleReconnect();
     };
   }
@@ -149,7 +162,15 @@ export class PresenceClient implements PresenceClientContract {
     }
     if (isBloomMessage(message)) {
       for (const callback of this.bloomCallbacks) callback(message.text);
+      return;
     }
+    if (isPresenceMessage(message)) this.setTogether(message.together);
+  }
+
+  private setTogether(together: boolean): void {
+    if (this.together === together) return;
+    this.together = together;
+    for (const callback of this.presenceCallbacks) callback(together);
   }
 
   private scheduleReconnect(): void {
@@ -171,6 +192,7 @@ export class PresenceClient implements PresenceClientContract {
   private closeSocket(): void {
     const socket = this.socket;
     this.socket = null;
+    this.setTogether(false);
     if (!socket) return;
     socket.onclose = null;
     socket.onmessage = null;
@@ -191,6 +213,12 @@ function isBloomMessage(value: unknown): value is BloomMessage {
   if (!value || typeof value !== 'object') return false;
   const candidate = value as Partial<BloomMessage>;
   return candidate.type === 'bloom' && typeof candidate.text === 'string' && candidate.text.length > 0;
+}
+
+function isPresenceMessage(value: unknown): value is PresenceMessage {
+  if (!value || typeof value !== 'object') return false;
+  const candidate = value as Partial<PresenceMessage>;
+  return candidate.type === 'presence' && typeof candidate.together === 'boolean';
 }
 
 function isSparkMessage(value: unknown): value is SparkMessage {

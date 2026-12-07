@@ -1,7 +1,29 @@
 import { describe, expect, it } from 'vitest';
+import { readFileSync } from 'node:fs';
 import { HanabiSchedule } from '../src/realtime/HanabiSchedule';
+import { REGIONS, inRegion } from '../src/realtime/regions';
 
 describe('HanabiSchedule', () => {
+  it('counts down to the next event in the chosen region only', () => {
+    const schedule = new HanabiSchedule([
+      { id: 'nara', name: 'Nara', prefecture: '奈良県', date: '2027-01-23T19:30:00+09:00' },
+      { id: 'tokyo', name: 'Tokyo', prefecture: '東京都', date: '2027-07-25T19:00:00+09:00' },
+    ]);
+    const now = new Date('2026-12-07T12:00:00+09:00');
+    expect(schedule.nextEvent(now)?.id).toBe('nara');
+    expect(schedule.nextEvent(now, 'kanto')?.id).toBe('tokyo');
+    expect(schedule.countdown(now, 'kanto')?.days).toBe(230);
+    expect(schedule.nextEvent(now, 'hokkaido')).toBeNull();
+  });
+
+  it('places every prefecture in the shipped schedule in exactly one region', () => {
+    const events = JSON.parse(readFileSync('public/data/hanabi-schedule.json', 'utf8')) as Array<{ prefecture: string }>;
+    for (const prefecture of new Set(events.map((event) => event.prefecture))) {
+      const regions = REGIONS.filter((region) => region.id !== 'all' && inRegion(prefecture, region.id));
+      expect(regions, prefecture).toHaveLength(1);
+    }
+  });
+
   it('returns the next future start and decomposes its countdown in JST-safe ISO time', () => {
     const schedule = new HanabiSchedule([
       { id: 'past', name: 'Past', prefecture: '東京都', date: '2026-07-25T19:00:00+09:00' },

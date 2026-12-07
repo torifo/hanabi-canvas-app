@@ -46,6 +46,8 @@ class AppCore {
       presence.setEnabled(enabled && !document.hidden);
     });
     presence.onRemoteSpark((x, y) => graphics.emitRemoteSpark(x, y));
+    presence.onPresence((together) => ui.setTogether(together));
+    ui.onRegionChange(() => this.updateCountdown());
 
     // --- メッセージ花火 ---
     compose.mount(this.uiRoot);
@@ -233,10 +235,9 @@ class AppCore {
 
   private updateCountdown(): void {
     const now = new Date();
-    this.dependencies.ui.updateCountdown(
-      this.dependencies.schedule.nextEvent(now),
-      this.dependencies.schedule.countdown(now)
-    );
+    const { schedule, ui } = this.dependencies;
+    const region = ui.currentRegion();
+    ui.updateCountdown(schedule.nextEvent(now, region), schedule.countdown(now, region));
   }
 
   private dispose = (): void => {

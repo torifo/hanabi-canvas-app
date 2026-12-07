@@ -1,3 +1,5 @@
+import type { RegionId } from './realtime/regions';
+
 export type MoodId = 'sparkle' | 'quiet';
 
 // ムード遷移時間の共有定数 (graphics のグレード補間と audio のイージングで共用)
@@ -56,6 +58,8 @@ export interface PresenceClient {
   // メッセージ花火。火花と違いスロットリングしない（連投を許容する）
   sendBloom(text: string): void;
   onRemoteBloom(cb: (text: string) => void): void;
+  /** ほかの人が同じ空にいるか。つながっていない間は false */
+  onPresence(cb: (together: boolean) => void): void;
   setEnabled(enabled: boolean): void;
   dispose(): void;
 }
@@ -96,9 +100,9 @@ export interface Countdown {
 
 export interface HanabiSchedule {
   load(url: string): Promise<HanabiEvent[]>;
-  /** 直近の1件。カウントダウンの表示はこの1件だけを使う */
-  nextEvent(now: Date): HanabiEvent | null;
-  countdown(now: Date): Countdown | null;
+  /** 直近の1件。カウントダウンの表示はこの1件だけを使う。地方を渡すとその地方だけから選ぶ */
+  nextEvent(now: Date, region?: RegionId): HanabiEvent | null;
+  countdown(now: Date, region?: RegionId): Countdown | null;
   /** これから開催される分の一覧。中止・延期は含まない */
   upcoming(now: Date, limit?: number): HanabiEvent[];
 }
@@ -107,6 +111,11 @@ export interface UIController {
   init(root: HTMLElement): void;
   onMoodChange(cb: (mood: MoodId) => void): void;
   onPresenceToggle(cb: (enabled: boolean) => void): void;
+  /** カウントダウンを絞る地方。端末に覚えておき、起動時は前回の地方から始める */
+  onRegionChange(cb: (region: RegionId) => void): void;
+  currentRegion(): RegionId;
+  /** ほかの人が同じ空にいるか。人数は持たない */
+  setTogether(together: boolean): void;
   updateCountdown(event: HanabiEvent | null, cd: Countdown | null): void;
 }
 
@@ -121,6 +130,12 @@ export interface SparkMessage {
 export interface BloomMessage {
   type: 'bloom';
   text: string;
+}
+
+// 中継から全員へ届く。ほかの人がいるかどうかだけで、人数は送らない
+export interface PresenceMessage {
+  type: 'presence';
+  together: boolean;
 }
 
 export type RelayMessage = SparkMessage | BloomMessage;
