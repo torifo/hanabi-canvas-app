@@ -99,7 +99,7 @@
   - Done when: `wss://<domain>/ws` に外部から接続でき、2端末間で気配が届く
   - Depends on: Task 3.1
 
-- [ ] **Task 4.2** [Sol]: PWA実機検証 + モバイル入力最適化
+- [ ] **Task 4.2** [Sol]: PWA実機検証 + モバイル入力最適化（2026-12-08 今後の課題として残す。まず本人の Android Chrome で、ホーム画面への追加・機内モードでの起動・30fps（4.4）・音（4.5）をまとめて見る）
   - What: モバイル実機（iOS Safari / Android Chrome）でホーム追加→standalone起動、機内モードでのオフライン継続、タッチ遅延・スクロール抑止の確認。`VITE_PRESENCE_URL` の本番設定手順整備
   - Files: `vite.config.ts`, `src/main.ts`, `src/lifecycle.ts`, `docs/mobile-pwa-verification.md`（入力中断・動的viewport・WSS解決・iOSメタ情報・手順を整備し、iPhone 12相当で回転/オフラインを検証済み — 実機検証が残り）
   - Done when: **Phase 2 検証** — 実機でPWA起動・オフラインコア体験・気配送受信が成立
@@ -122,7 +122,7 @@
   - Files: `src/audio/SoundEngine.ts`（interrupted/visibility復帰、resume競合抑止、0.78マスター調整と回帰テストを実装済み — iOS/Android実機試聴が残り）
   - Done when: 実機でイントロタップ→環境音再生、バックグラウンド往復後も音が復帰する
   - Depends on: Task 3.1
-  - **音響品質の未解決課題（2026-07-27）**: 自己生成したノイズ／和音は「警告音」「送風機」「紙擦れ」「花火らしくないシュッシュ音」として受け取られたため、現在は再生を停止している。次回は、手持ち花火の火薬音を含む**許諾済みの実録素材**を選定し、Sparkle・Quietそれぞれの音量、ループ点、モバイル実機での聴感を確認してから再導入する。擬似合成音での代替はしない。
+  - **音響品質の未解決課題（2026-07-27）**: 自己生成したノイズ／和音は「警告音」「送風機」「紙擦れ」「花火らしくないシュッシュ音」として受け取られたため、いったん再生を止めた。2026-12-07 に Freesound の CC0 の実録 5 本で再導入済み（出典は `docs/audio-credits.md`）。残りは、Sparkle・Quiet それぞれの音量とモバイル実機での聴感の確認。擬似合成音での代替はしない。
 
 
 ### Wave 7（メッセージ花火 — 設計: [message-fireworks-design.md](message-fireworks-design.md)）

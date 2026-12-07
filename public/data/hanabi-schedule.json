@@ -2727,11 +2727,13 @@
     "id": "wp-奈良県若草山の山焼き-2027",
     "name": "若草山の山焼き",
     "prefecture": "奈良県",
-    "date": "2027-01-23T19:30:00+09:00",
-    "status": "provisional",
+    "date": "2027-01-23T18:15:00+09:00",
+    "status": "announced",
     "source": "wikipedia",
     "sourceUrl": "https://ja.wikipedia.org/wiki/%E6%97%A5%E6%9C%AC%E3%81%AE%E8%8A%B1%E7%81%AB%E5%A4%A7%E4%BC%9A%E4%B8%80%E8%A6%A7",
-    "municipality": "奈良市"
+    "municipality": "奈良市",
+    "officialUrl": "https://yamayaki.pref.nara.lg.jp/",
+    "verified": true
   },
   {
     "id": "wp-愛知県桃の花花火大会-2027",
@@ -4297,17 +4299,6 @@
     "municipality": "白浜町"
   },
   {
-    "id": "wp-岐阜県ぎふ長良川花火大会-2027",
-    "name": "ぎふ長良川花火大会",
-    "prefecture": "岐阜県",
-    "date": "2027-08-11T19:30:00+09:00",
-    "status": "provisional",
-    "source": "wikipedia",
-    "sourceUrl": "https://ja.wikipedia.org/wiki/%E6%97%A5%E6%9C%AC%E3%81%AE%E8%8A%B1%E7%81%AB%E5%A4%A7%E4%BC%9A%E4%B8%80%E8%A6%A7",
-    "municipality": "岐阜市",
-    "officialUrl": "https://nagara-hanabi.jp/"
-  },
-  {
     "id": "wp-京都府亀岡平和祭保津川市民花火大会-2027",
     "name": "亀岡平和祭保津川市民花火大会",
     "prefecture": "京都府",
@@ -4429,6 +4420,18 @@
     "source": "wikipedia",
     "sourceUrl": "https://ja.wikipedia.org/wiki/%E6%97%A5%E6%9C%AC%E3%81%AE%E8%8A%B1%E7%81%AB%E5%A4%A7%E4%BC%9A%E4%B8%80%E8%A6%A7",
     "municipality": "高松市"
+  },
+  {
+    "id": "wp-岐阜県ぎふ長良川花火大会-2027",
+    "name": "ぎふ長良川花火大会",
+    "prefecture": "岐阜県",
+    "date": "2027-08-14T19:30:00+09:00",
+    "status": "announced",
+    "source": "wikipedia",
+    "sourceUrl": "https://ja.wikipedia.org/wiki/%E6%97%A5%E6%9C%AC%E3%81%AE%E8%8A%B1%E7%81%AB%E5%A4%A7%E4%BC%9A%E4%B8%80%E8%A6%A7",
+    "municipality": "岐阜市",
+    "officialUrl": "https://nagara-hanabi.jp/",
+    "verified": true
   },
   {
     "id": "wp-岩手県盛岡花火の祭典-2027",
@@ -5018,14 +5021,15 @@
   },
   {
     "id": "wp-新潟県片貝まつり-2027",
-    "name": "片貝まつり",
+    "name": "片貝まつり 1日目",
     "prefecture": "新潟県",
-    "date": "2027-09-09T19:30:00+09:00",
-    "status": "provisional",
+    "date": "2027-09-10T19:30:00+09:00",
+    "status": "announced",
     "source": "wikipedia",
     "sourceUrl": "https://ja.wikipedia.org/wiki/%E6%97%A5%E6%9C%AC%E3%81%AE%E8%8A%B1%E7%81%AB%E5%A4%A7%E4%BC%9A%E4%B8%80%E8%A6%A7",
     "municipality": "小千谷市",
-    "officialUrl": "https://katakaimachi-enkakyokai.info/"
+    "officialUrl": "https://katakaimachi-enkakyokai.info/",
+    "verified": true
   },
   {
     "id": "wp-愛知県せともの祭-2027",
@@ -5046,6 +5050,16 @@
     "source": "wikipedia",
     "sourceUrl": "https://ja.wikipedia.org/wiki/%E6%97%A5%E6%9C%AC%E3%81%AE%E8%8A%B1%E7%81%AB%E5%A4%A7%E4%BC%9A%E4%B8%80%E8%A6%A7",
     "municipality": "豊橋市"
+  },
+  {
+    "id": "katakai-day2-2027",
+    "name": "片貝まつり 2日目",
+    "prefecture": "新潟県",
+    "municipality": "小千谷市",
+    "date": "2027-09-11T19:30:00+09:00",
+    "status": "announced",
+    "verified": true,
+    "officialUrl": "https://katakaimachi-enkakyokai.info/"
   },
   {
     "id": "wp-愛知県吉良花火大会-2027",
