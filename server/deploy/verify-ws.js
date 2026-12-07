@@ -26,7 +26,12 @@ async function verify() {
   try {
     receiver = await connect();
     sender = await connect();
-    const received = once(receiver, 'message');
+    // presence はつながるたびに届くので、火花が来るまで読み飛ばす
+    const received = new Promise((resolve) => {
+      receiver.on('message', (payload) => {
+        if (JSON.parse(payload.toString()).type !== 'presence') resolve([payload]);
+      });
+    });
     sender.send(JSON.stringify({ type: 'spark', x: 0.25, y: 0.75 }));
     const [payload] = await withTimeout(received, timeoutMs);
     const spark = JSON.parse(payload.toString());

@@ -68,6 +68,8 @@ interface SparkMessage {
 // サーバーは JSON.parse 失敗・type不一致のメッセージを黙って破棄する
 ```
 
+**気配の有無（2026-12-07 追加）**: 中継は、誰かがつながる・離れるたびに全員へ `{ type: 'presence', together: boolean }` を送る。`together` は「自分のほかに誰かいるか」だけで、人数は送らない（数えられるものを持たない方針）。クライアントはこれで「誰かの気配」の灯りを灯し、つながっていない間は `false` として扱う。
+
 **座標系の定義（Fable/Terra 合意事項）**: x, y はウィンドウ座標ではなく、**横長ベースイラスト全体を (0,0)–(1,1) とするシーン座標系**で正規化する。スクリーン⇔シーンの変換は GraphicsEngine が提供し（`toSceneCoords(clientX, clientY)`）、PresenceClient は変換済みの値のみを扱う。受信側の GraphicsEngine は、受信した (x, y) をシーン全体に対する相対位置として**自端末の可視範囲へ射影**し、常駐の輪と重なる場合は輪の外へ逃がして遠景層に描く。同じ位置に着弾することは保証しない（詳細は [remote-spark-depth-design.md](remote-spark-depth-design.md)）。
 
 ### 2. モジュール公開API（main.ts が呼ぶ面）

@@ -29,11 +29,33 @@ async function connect(url, options = {}) {
   return socket;
 }
 
+// presence はつながるたびに全員へ届くので、中継の検証では読み飛ばす
 function nextMessage(socket, timeoutMs = 200) {
-  return Promise.race([
-    once(socket, 'message').then(([payload]) => payload.toString()),
-    new Promise((resolve) => setTimeout(() => resolve(null), timeoutMs)),
-  ]);
+  return new Promise((resolve) => {
+    const timer = setTimeout(() => {
+      socket.off('message', onMessage);
+      resolve(null);
+    }, timeoutMs);
+    function onMessage(payload) {
+      const text = payload.toString();
+      if (JSON.parse(text).type === 'presence') return;
+      clearTimeout(timer);
+      socket.off('message', onMessage);
+      resolve(text);
+    }
+    socket.on('message', onMessage);
+  });
+}
+
+function nextPresence(socket) {
+  return new Promise((resolve) => {
+    socket.on('message', function onMessage(payload) {
+      const message = JSON.parse(payload.toString());
+      if (message.type !== 'presence') return;
+      socket.off('message', onMessage);
+      resolve(message);
+    });
+  });
 }
 
 test('forwards a valid spark to other clients but never echoes it', async () => {
@@ -125,6 +147,20 @@ test('silently discards malformed, oversized, and out-of-range messages', async 
   });
 });
 
+test('tells clients only whether someone else is there, never how many', async () => {
+  await withRelay(async (url) => {
+    const first = new WebSocket(url);
+    assert.deepEqual(await nextPresence(first), { type: 'presence', together: false });
+    const joined = nextPresence(first);
+    const second = new WebSocket(url);
+    assert.deepEqual(await joined, { type: 'presence', together: true });
+    const left = nextPresence(first);
+    second.close();
+    assert.deepEqual(await left, { type: 'presence', together: false });
+    first.close();
+  });
+});
+
 test('closes a client that sends a frame larger than the relay ever forwards', async () => {
   await withRelay(async (url) => {
     const sender = await connect(url);
@@ -140,7 +176,10 @@ test('allows ten sparks per second and drops later sparks in that window', async
     const receiver = await connect(url);
     try {
       const received = [];
-      receiver.on('message', (payload) => received.push(JSON.parse(payload.toString())));
+      receiver.on('message', (payload) => {
+        const message = JSON.parse(payload.toString());
+        if (message.type !== 'presence') received.push(message);
+      });
       for (let index = 0; index < 12; index += 1) {
         sender.send(JSON.stringify({ type: 'spark', x: index / 12, y: 0.5 }));
       }

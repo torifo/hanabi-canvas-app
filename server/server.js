@@ -46,6 +46,7 @@ function createSparkServer(options = {}) {
   });
 
   wss.on('connection', (client) => {
+    broadcastPresence(wss.clients);
     client.on('message', (raw, isBinary) => {
       if (isBinary || Buffer.byteLength(raw) > MAX_MESSAGE_BYTES) return;
       if (!withinRateLimit(rateTimestamps, client)) return;
@@ -58,7 +59,10 @@ function createSparkServer(options = {}) {
       broadcastSpark(wss.clients, client, JSON.stringify(message));
     });
 
-    client.on('close', () => rateTimestamps.delete(client));
+    client.on('close', () => {
+      rateTimestamps.delete(client);
+      broadcastPresence(wss.clients);
+    });
     client.on('error', () => {
       // `ws` emits errors for malformed/abrupt peers; there is no user data to log.
     });
@@ -128,6 +132,18 @@ function broadcastSpark(peers, sender, payload) {
       terminateQuietly(peer);
     }
   }
+}
+
+/**
+ * Tell every open client whether someone else shares the sky right now. Only a
+ * boolean is sent, never the number of people, so there is nothing to count.
+ *
+ * @param {Iterable<WebSocket>} peers
+ */
+function broadcastPresence(peers) {
+  let open = 0;
+  for (const peer of peers) if (peer.readyState === WebSocket.OPEN) open += 1;
+  broadcastSpark(peers, null, JSON.stringify({ type: 'presence', together: open > 1 }));
 }
 
 function terminateQuietly(peer) {
