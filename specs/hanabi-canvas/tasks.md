@@ -146,13 +146,13 @@
 ### Wave 5（Wave 3 後 — Wave 4 と並列着手可: Phase 3 Desktop & Steam MVP）
 ※ 検証の**完了宣言**は本書のロードマップ通り Phase 2 → Phase 3 の順で行うが、実装着手は Task 3.1 完了後から可能
 
-- [ ] **Task 5.1** [Luna]: Electron アプリ
+- [ ] **Task 5.1** [Luna]: Electron アプリ（2026-12-07 見送り。アプリ化はせず PWA で配る。作るとしても Android アプリ）
   - What: frame: false / transparent: true、トレイ常駐、マルチディスプレイ追従、.exe/.dmg ビルド（electron-builder）
   - Files: `electron/main.ts`, `electron/preload.ts`, ビルド設定
   - Done when: mac/Windows で透過デスクトップアプリとして起動しトレイから終了できる
   - Depends on: Task 3.1
 
-- [ ] **Task 5.2** [Luna]: Wallpaper Engine 互換ビルド
+- [ ] **Task 5.2** [Luna]: Wallpaper Engine 互換ビルド（2026-12-07 見送り。5.1 と同じ判断）
   - What: dist/ に project.json を同梱するビルドスクリプト、相対パスのみで動作確認
   - Files: `scripts/build-wallpaper.ts`, `wallpaper/project.json`
   - Done when: **Phase 3 検証** — Wallpaper Engine にインポートして壁紙として動作する
@@ -166,4 +166,4 @@
   - Depends on: Wave 5 完了
 
 ## Progress
-- Total: 25 tasks | Completed: 18 (2.6 イントロ遷移、4.1 VPSデプロイ、4.3 縦シーン、7.1–7.4 メッセージ花火) | In Progress: 2 (5.1, 5.2 ビルド済み・検証待ち) | 実機検証待ち: 4.2, 4.4, 4.5 | 未着手: 6.1, 7.5
+- Total: 25 tasks | Completed: 18 (2.6 イントロ遷移、4.1 VPSデプロイ、4.3 縦シーン、7.1–7.4 メッセージ花火) | 見送り: 2 (5.1, 5.2。PWA のみで配る) | 実機検証待ち: 4.2, 4.4, 4.5 | 未着手: 6.1, 7.5
