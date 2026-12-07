@@ -17,11 +17,11 @@ jobs:
   collect:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
-          node-version: 22
+          node-version: 26
 
       # 収集で作業ツリーが書き換わる前に、main の日程があと何日もつかを見ておく
       - name: main の日程が30日より先まであるか見る
@@ -43,7 +43,7 @@ jobs:
           npx vitest run tests/HanabiSchedule.test.ts tests/collectSchedule.test.ts
 
       - name: 差分があればPRを出す
-        uses: peter-evans/create-pull-request@v6
+        uses: peter-evans/create-pull-request@v8
         with:
           branch: schedule/auto-refresh
           base: main
