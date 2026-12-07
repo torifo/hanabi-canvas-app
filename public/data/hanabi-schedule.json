@@ -2740,20 +2740,11 @@
     "name": "桃の花 花火大会",
     "prefecture": "愛知県",
     "date": "2027-04-24T19:30:00+09:00",
-    "status": "provisional",
+    "status": "cancelled",
     "source": "wikipedia",
     "sourceUrl": "https://ja.wikipedia.org/wiki/%E6%97%A5%E6%9C%AC%E3%81%AE%E8%8A%B1%E7%81%AB%E5%A4%A7%E4%BC%9A%E4%B8%80%E8%A6%A7",
-    "municipality": "小牧市"
-  },
-  {
-    "id": "wp-大阪府東大阪市民ふれあい祭り花火大会-2027",
-    "name": "東大阪市民ふれあい祭り花火大会",
-    "prefecture": "大阪府",
-    "date": "2027-05-01T19:30:00+09:00",
-    "status": "provisional",
-    "source": "wikipedia",
-    "sourceUrl": "https://ja.wikipedia.org/wiki/%E6%97%A5%E6%9C%AC%E3%81%AE%E8%8A%B1%E7%81%AB%E5%A4%A7%E4%BC%9A%E4%B8%80%E8%A6%A7",
-    "municipality": "東大阪市"
+    "municipality": "小牧市",
+    "verified": true
   },
   {
     "id": "wp-愛媛県三崎はなはな祭り-2027",
@@ -2763,6 +2754,17 @@
     "status": "provisional",
     "source": "wikipedia",
     "sourceUrl": "https://ja.wikipedia.org/wiki/%E6%97%A5%E6%9C%AC%E3%81%AE%E8%8A%B1%E7%81%AB%E5%A4%A7%E4%BC%9A%E4%B8%80%E8%A6%A7"
+  },
+  {
+    "id": "wp-大阪府東大阪市民ふれあい祭り花火大会-2027",
+    "name": "東大阪市民ふれあい祭り花火大会",
+    "prefecture": "大阪府",
+    "date": "2027-05-08T20:00:00+09:00",
+    "status": "provisional",
+    "source": "wikipedia",
+    "sourceUrl": "https://ja.wikipedia.org/wiki/%E6%97%A5%E6%9C%AC%E3%81%AE%E8%8A%B1%E7%81%AB%E5%A4%A7%E4%BC%9A%E4%B8%80%E8%A6%A7",
+    "municipality": "東大阪市",
+    "verified": true
   },
   {
     "id": "wp-大分県日田川開き観光祭-2027",
@@ -2963,17 +2965,6 @@
     "source": "wikipedia",
     "sourceUrl": "https://ja.wikipedia.org/wiki/%E6%97%A5%E6%9C%AC%E3%81%AE%E8%8A%B1%E7%81%AB%E5%A4%A7%E4%BC%9A%E4%B8%80%E8%A6%A7",
     "municipality": "越前町"
-  },
-  {
-    "id": "wp-奈良県葛城市花火大会-2027",
-    "name": "葛城市花火大会",
-    "prefecture": "奈良県",
-    "date": "2027-07-18T19:30:00+09:00",
-    "status": "provisional",
-    "source": "wikipedia",
-    "sourceUrl": "https://ja.wikipedia.org/wiki/%E6%97%A5%E6%9C%AC%E3%81%AE%E8%8A%B1%E7%81%AB%E5%A4%A7%E4%BC%9A%E4%B8%80%E8%A6%A7",
-    "municipality": "葛城市",
-    "officialUrl": "https://katsuragi-hanabitaikai.com/"
   },
   {
     "id": "wp-福岡県みやま納涼花火大会-2027",
@@ -4215,6 +4206,18 @@
     "municipality": "土佐清水市"
   },
   {
+    "id": "wp-愛知県新城納涼花火大会-2027",
+    "name": "新城納涼花火大会",
+    "prefecture": "愛知県",
+    "date": "2027-08-08T19:20:00+09:00",
+    "status": "provisional",
+    "source": "wikipedia",
+    "sourceUrl": "https://ja.wikipedia.org/wiki/%E6%97%A5%E6%9C%AC%E3%81%AE%E8%8A%B1%E7%81%AB%E5%A4%A7%E4%BC%9A%E4%B8%80%E8%A6%A7",
+    "municipality": "新城市",
+    "officialUrl": "https://www.city.shinshiro.lg.jp/kanko/event/kanko/noryo-hanabi.html",
+    "verified": true
+  },
+  {
     "id": "wp-千葉県館山観光まつり館山湾花火大会-2027",
     "name": "館山観光まつり 館山湾花火大会",
     "prefecture": "千葉県",
@@ -4314,10 +4317,11 @@
     "name": "宮島水中花火大会",
     "prefecture": "広島県",
     "date": "2027-08-11T19:30:00+09:00",
-    "status": "provisional",
+    "status": "cancelled",
     "source": "wikipedia",
     "sourceUrl": "https://ja.wikipedia.org/wiki/%E6%97%A5%E6%9C%AC%E3%81%AE%E8%8A%B1%E7%81%AB%E5%A4%A7%E4%BC%9A%E4%B8%80%E8%A6%A7",
-    "municipality": "厳島"
+    "municipality": "厳島",
+    "verified": true
   },
   {
     "id": "wp-岐阜県中山道中津川おいでん祭納涼花火大会-2027",
@@ -4339,17 +4343,6 @@
     "sourceUrl": "https://ja.wikipedia.org/wiki/%E6%97%A5%E6%9C%AC%E3%81%AE%E8%8A%B1%E7%81%AB%E5%A4%A7%E4%BC%9A%E4%B8%80%E8%A6%A7",
     "municipality": "帯広市",
     "officialUrl": "http://www.tokachi.co.jp/hanabi/"
-  },
-  {
-    "id": "wp-愛知県新城納涼花火大会-2027",
-    "name": "新城納涼花火大会",
-    "prefecture": "愛知県",
-    "date": "2027-08-13T19:30:00+09:00",
-    "status": "provisional",
-    "source": "wikipedia",
-    "sourceUrl": "https://ja.wikipedia.org/wiki/%E6%97%A5%E6%9C%AC%E3%81%AE%E8%8A%B1%E7%81%AB%E5%A4%A7%E4%BC%9A%E4%B8%80%E8%A6%A7",
-    "municipality": "新城市",
-    "officialUrl": "https://www.city.shinshiro.lg.jp/kanko/event/kanko/noryo-hanabi.html"
   },
   {
     "id": "wp-岐阜県つけち夢まつり花火大会-2027",
@@ -5151,6 +5144,18 @@
     "status": "provisional",
     "source": "wikipedia",
     "sourceUrl": "https://ja.wikipedia.org/wiki/%E6%97%A5%E6%9C%AC%E3%81%AE%E8%8A%B1%E7%81%AB%E5%A4%A7%E4%BC%9A%E4%B8%80%E8%A6%A7"
+  },
+  {
+    "id": "wp-奈良県葛城市花火大会-2027",
+    "name": "葛城市花火大会",
+    "prefecture": "奈良県",
+    "date": "2027-11-03T19:00:00+09:00",
+    "status": "provisional",
+    "source": "wikipedia",
+    "sourceUrl": "https://ja.wikipedia.org/wiki/%E6%97%A5%E6%9C%AC%E3%81%AE%E8%8A%B1%E7%81%AB%E5%A4%A7%E4%BC%9A%E4%B8%80%E8%A6%A7",
+    "municipality": "葛城市",
+    "officialUrl": "https://katsuragi-hanabitaikai.com/",
+    "verified": true
   },
   {
     "id": "wp-茨城県土浦全国花火競技大会-2027",
