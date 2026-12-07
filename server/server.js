@@ -27,7 +27,8 @@ function createSparkServer(options = {}) {
       }
     : undefined;
   const httpServer = http.createServer(requestListener);
-  const wss = new WebSocketServer({ noServer: true });
+  // ws の既定は1通100MiBまで受け取る。中継に使うのは256バイトまでなので、それより大きい通信は受け取る前に切る
+  const wss = new WebSocketServer({ noServer: true, maxPayload: MAX_MESSAGE_BYTES });
   const rateTimestamps = new Map();
 
   httpServer.on('upgrade', (request, socket, head) => {

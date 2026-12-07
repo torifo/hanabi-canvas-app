@@ -5,6 +5,7 @@ const test = require('node:test');
 const { once } = require('node:events');
 const { WebSocket } = require('ws');
 const {
+  MAX_MESSAGE_BYTES,
   MAX_PEER_BUFFERED_BYTES,
   broadcastSpark,
   createSparkServer,
@@ -121,6 +122,15 @@ test('silently discards malformed, oversized, and out-of-range messages', async 
       sender.close();
       receiver.close();
     }
+  });
+});
+
+test('closes a client that sends a frame larger than the relay ever forwards', async () => {
+  await withRelay(async (url) => {
+    const sender = await connect(url);
+    sender.send('x'.repeat(MAX_MESSAGE_BYTES + 1));
+    const [code] = await once(sender, 'close');
+    assert.equal(code, 1009);
   });
 });
 
