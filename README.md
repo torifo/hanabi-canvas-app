@@ -198,6 +198,8 @@ npm run electron:build   # macOS DMG（WindowsではNSIS）
 
 ## License
 
-<!-- 公開前にライセンスを決定し、このコメントを正式な記載へ置き換える -->
+© 2026 torifo. All rights reserved.
 
-License to be determined.
+無断での利用・改変・再配布はできません。
+
+花火大会のデータは、出典（日本語版ウィキペディア、CC BY-SA）の利用条件に従います。
