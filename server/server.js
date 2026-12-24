@@ -9,6 +9,11 @@ const MAX_MESSAGES_PER_SECOND = 10;
 // A peer that cannot drain roughly 256 maximum-size relay frames is considered
 // unavailable. Terminating it bounds one slow client's queued memory.
 const MAX_PEER_BUFFERED_BYTES = 64 * 1024;
+const MAX_CLIENTS = 1000;
+// One message costs one send per recipient, so the total is what keeps a crowd
+// (or a handful of senders in one) from starving new connections of CPU.
+const MAX_SENDS_PER_SECOND = 20_000;
+const HEARTBEAT_MS = 30 * 1000;
 
 /**
  * A deliberately stateless relay: it never assigns an identifier, retains a
@@ -30,12 +35,34 @@ function createSparkServer(options = {}) {
   // ws の既定は1通100MiBまで受け取る。中継に使うのは256バイトまでなので、それより大きい通信は受け取る前に切る
   const wss = new WebSocketServer({ noServer: true, maxPayload: MAX_MESSAGE_BYTES });
   const rateTimestamps = new Map();
+  const budget = { left: MAX_SENDS_PER_SECOND, at: Date.now() };
+  let together = false;
+
+  // Repeating an unchanged answer to everyone would turn each join or leave
+  // into one send per client, so only the newcomer hears it again.
+  const updatePresence = (newcomer) => {
+    let open = 0;
+    for (const peer of wss.clients) if (peer.readyState === WebSocket.OPEN) open += 1;
+    const changed = together !== open > 1;
+    together = open > 1;
+    if (changed || newcomer) sendPresence(changed ? wss.clients : [newcomer], together);
+  };
+
+  // Phones vanish without closing; their slots must not stay taken.
+  const heartbeat = setInterval(() => dropSilentPeers(wss.clients), HEARTBEAT_MS);
+  heartbeat.unref();
+  wss.on('close', () => clearInterval(heartbeat));
 
   httpServer.on('upgrade', (request, socket, head) => {
     // Nginx should be the public Origin boundary. This optional check protects
     // deployments that expose Node directly as well.
     if (allowedOrigin && request.headers.origin !== allowedOrigin) {
       socket.write('HTTP/1.1 403 Forbidden\r\nConnection: close\r\n\r\n');
+      socket.destroy();
+      return;
+    }
+    if (wss.clients.size >= MAX_CLIENTS) {
+      socket.write('HTTP/1.1 503 Service Unavailable\r\nConnection: close\r\n\r\n');
       socket.destroy();
       return;
     }
@@ -46,13 +73,17 @@ function createSparkServer(options = {}) {
   });
 
   wss.on('connection', (client) => {
-    broadcastPresence(wss.clients);
+    updatePresence(client);
+    client.on('pong', () => {
+      client.silent = false;
+    });
     client.on('message', (raw, isBinary) => {
       if (isBinary || Buffer.byteLength(raw) > MAX_MESSAGE_BYTES) return;
       if (!withinRateLimit(rateTimestamps, client)) return;
 
       const message = parseRelayMessage(raw);
       if (!message) return;
+      if (!withinBudget(budget, wss.clients.size)) return;
 
       // Re-serializing forwards only the public protocol fields, never any
       // accidental metadata a client included in its JSON object.
@@ -61,7 +92,7 @@ function createSparkServer(options = {}) {
 
     client.on('close', () => {
       rateTimestamps.delete(client);
-      broadcastPresence(wss.clients);
+      updatePresence();
     });
     client.on('error', () => {
       // `ws` emits errors for malformed/abrupt peers; there is no user data to log.
@@ -135,15 +166,30 @@ function broadcastSpark(peers, sender, payload) {
 }
 
 /**
- * Tell every open client whether someone else shares the sky right now. Only a
- * boolean is sent, never the number of people, so there is nothing to count.
+ * Tell clients whether someone else shares the sky right now. Only a boolean
+ * is sent, never the number of people, so there is nothing to count.
+ *
+ * @param {Iterable<WebSocket>} peers
+ * @param {boolean} together
+ */
+function sendPresence(peers, together) {
+  broadcastSpark(peers, null, JSON.stringify({ type: 'presence', together }));
+}
+
+/**
+ * Terminate peers that never answered the previous ping, then ping the rest.
  *
  * @param {Iterable<WebSocket>} peers
  */
-function broadcastPresence(peers) {
-  let open = 0;
-  for (const peer of peers) if (peer.readyState === WebSocket.OPEN) open += 1;
-  broadcastSpark(peers, null, JSON.stringify({ type: 'presence', together: open > 1 }));
+function dropSilentPeers(peers) {
+  for (const peer of peers) {
+    if (peer.silent) {
+      terminateQuietly(peer);
+      continue;
+    }
+    peer.silent = true;
+    peer.ping();
+  }
 }
 
 function terminateQuietly(peer) {
@@ -170,6 +216,22 @@ function withinRateLimit(rateTimestamps, client, now = Date.now()) {
   if (timestamps.length >= MAX_MESSAGES_PER_SECOND) return false;
   timestamps.push(now);
   rateTimestamps.set(client, timestamps);
+  return true;
+}
+
+/**
+ * Spend `sends` from a budget that refills continuously over one second.
+ *
+ * @param {{left: number, at: number}} budget
+ * @param {number} sends
+ * @param {number} [now]
+ */
+function withinBudget(budget, sends, now = Date.now()) {
+  const refill = ((now - budget.at) / 1000) * MAX_SENDS_PER_SECOND;
+  budget.left = Math.min(MAX_SENDS_PER_SECOND, budget.left + refill);
+  budget.at = now;
+  if (budget.left < sends) return false;
+  budget.left -= sends;
   return true;
 }
 
@@ -217,11 +279,15 @@ if (require.main === module) {
 }
 
 module.exports = {
+  MAX_CLIENTS,
   MAX_MESSAGE_BYTES,
   MAX_MESSAGES_PER_SECOND,
   MAX_PEER_BUFFERED_BYTES,
+  MAX_SENDS_PER_SECOND,
   broadcastSpark,
   createSparkServer,
+  dropSilentPeers,
   parseRelayMessage,
+  withinBudget,
   withinRateLimit,
 };

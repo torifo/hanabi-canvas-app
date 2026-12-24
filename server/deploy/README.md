@@ -40,8 +40,9 @@ systemctl status --no-pager hanabi-canvas-realtime
 
 Install `nginx-hanabi-canvas.conf` as the HTTPS virtual host after replacing
 its domain and certificate paths. If the web app already has a TLS virtual
-host, merge only its `location = /ws` block; do not create a duplicate
-`server_name`. Verify and reload only after the real certificate paths exist:
+host, merge only its `limit_conn_zone` line and `location = /ws` block; do not
+create a duplicate `server_name`. Verify and reload only after the real
+certificate paths exist:
 
 ```sh
 nginx -t
@@ -85,6 +86,11 @@ The relay does not queue remote sparks for stalled peers. A client whose
 outbound buffer would exceed 64 KiB is terminated and reconnects through the
 browser client's exponential backoff. This bounds one slow client's memory
 impact; it intentionally drops ambient, non-durable events.
+
+The relay accepts 1,000 connections (503 beyond that), spends at most 20,000
+sends per second across all recipients, and terminates peers that miss a ping
+for 30 seconds. Nginx allows 20 `/ws` connections per address, so one address
+cannot take every slot.
 
 The smoke benchmark is operator-run, never CI. Its default is lightweight; to
 exercise the single-process 1,000-connection assumption locally:

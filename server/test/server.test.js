@@ -5,10 +5,14 @@ const test = require('node:test');
 const { once } = require('node:events');
 const { WebSocket } = require('ws');
 const {
+  MAX_CLIENTS,
   MAX_MESSAGE_BYTES,
   MAX_PEER_BUFFERED_BYTES,
+  MAX_SENDS_PER_SECOND,
   broadcastSpark,
   createSparkServer,
+  dropSilentPeers,
+  withinBudget,
   withinRateLimit,
 } = require('../server');
 
@@ -17,7 +21,7 @@ async function withRelay(run, serverOptions = {}) {
   await relay.listen();
   const { port } = relay.httpServer.address();
   try {
-    await run(`ws://127.0.0.1:${port}`);
+    await run(`ws://127.0.0.1:${port}`, relay);
   } finally {
     await relay.close();
   }
@@ -159,6 +163,66 @@ test('tells clients only whether someone else is there, never how many', async (
     assert.deepEqual(await left, { type: 'presence', together: false });
     first.close();
   });
+});
+
+test('repeats presence to the room only when the answer changes', async () => {
+  await withRelay(async (url) => {
+    const first = await connect(url);
+    const second = await connect(url);
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    const seen = [];
+    first.on('message', (payload) => seen.push(JSON.parse(payload.toString())));
+    try {
+      const third = new WebSocket(url);
+      assert.deepEqual(await nextPresence(third), { type: 'presence', together: true });
+      third.close();
+      await once(third, 'close');
+      await new Promise((resolve) => setTimeout(resolve, 50));
+      assert.deepEqual(seen, []);
+    } finally {
+      first.close();
+      second.close();
+    }
+  });
+});
+
+test('refuses connections beyond the limit and accepts again once one leaves', async () => {
+  await withRelay(async (url) => {
+    const sockets = [];
+    while (sockets.length < MAX_CLIENTS) {
+      sockets.push(...(await Promise.all(Array.from({ length: 50 }, () => connect(url)))));
+    }
+    await assert.rejects(connect(url), /Unexpected server response: 503/);
+    sockets[0].close();
+    await once(sockets[0], 'close');
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    (await connect(url)).close();
+  });
+});
+
+test('drops a peer that no longer answers pings and keeps the others', async () => {
+  await withRelay(async (url, relay) => {
+    const silent = new WebSocket(url, { autoPong: false });
+    await once(silent, 'open');
+    const alive = await connect(url);
+    dropSilentPeers(relay.wss.clients);
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    const gone = once(silent, 'close');
+    dropSilentPeers(relay.wss.clients);
+    await gone;
+    assert.equal(alive.readyState, WebSocket.OPEN);
+    alive.close();
+  });
+});
+
+test('bounds the total number of sends per second, counting every recipient', () => {
+  const budget = { left: MAX_SENDS_PER_SECOND, at: 0 };
+  let relayed = 0;
+  while (withinBudget(budget, 1000, 0)) relayed += 1;
+  assert.equal(relayed, MAX_SENDS_PER_SECOND / 1000);
+  assert.equal(withinBudget(budget, 1000, 500), true);
+  assert.equal(withinBudget(budget, MAX_SENDS_PER_SECOND, 10_000), true);
+  assert.equal(withinBudget(budget, 1, 10_000), false);
 });
 
 test('closes a client that sends a frame larger than the relay ever forwards', async () => {
